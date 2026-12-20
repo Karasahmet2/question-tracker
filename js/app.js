@@ -66,14 +66,14 @@ function typeLabel() {
   const t = typeFilter();
   if (!t.length) return 'All types';
   if (t.length === 1) return TYPES.find((x) => x.id === t[0]).name;
-  return TYPES.filter((x) => t.includes(x.id)).map((x) => x.short).join(' + ');
+  return USED_TYPES().filter((x) => t.includes(x.id)).map((x) => x.short).join(' + ');
 }
 
 function typePick(side) {
   const t = typeFilter();
-  const rows = TYPES.map((x) => {
+  const rows = USED_TYPES().map((x) => {
     const n = QUESTIONS.filter((q) => q.type === x.id).length;
-    const on = t.includes(x.id);
+    const on = !t.length || t.includes(x.id); // all types = every box ticked
     return `<label class="typeopt"><input type="checkbox" data-type="${x.id}"${on ? ' checked' : ''}><span class="box" aria-hidden="true">${on ? icon('check', 14) : ''}</span><span class="grow">${x.name}</span><span class="muted num">${n}</span></label>`;
   }).join('');
   const menu = typeMenuOpen ? `<div class="typemenu ${side || 'right'}" id="typemenu" role="group" aria-label="Question types">
@@ -83,7 +83,7 @@ function typePick(side) {
 
 function setTypes(list) {
   // All three ticked is the same as all types.
-  DB.setPref('types', list.length === TYPES.length ? [] : list);
+  DB.setPref('types', list.length === USED_TYPES().length ? [] : list);
   skip = 0;
   rerender();
 }
@@ -96,9 +96,11 @@ app.addEventListener('click', (e) => {
 app.addEventListener('change', (e) => {
   const id = e.target.dataset && e.target.dataset.type;
   if (!id) return;
-  const t = typeFilter().length ? typeFilter().slice() : [];
+  const all = USED_TYPES().map((x) => x.id);
+  const t = typeFilter().length ? typeFilter() : all;
   const next = e.target.checked ? [...t, id] : t.filter((x) => x !== id);
-  setTypes(TYPES.map((x) => x.id).filter((x) => next.includes(x)));
+  // Unticking the last box shows all types again rather than an empty screen.
+  setTypes(next.length ? all.filter((x) => next.includes(x)) : []);
 });
 // Tap anywhere else, or press Escape, to close the menu.
 document.addEventListener('click', (e) => {
@@ -149,7 +151,7 @@ function renderHome() {
 
   app.innerHTML = `<main class="screen">
     <header class="top">
-      <div class="row"><span class="eyebrow">EM Midterm 2</span>
+      <div class="row"><span class="eyebrow">${EXAM_NAME}</span>
         <span class="row tools">${typePick()}<a href="#/settings" class="iconbtn" aria-label="Settings and themes">${icon('gear', 20)}</a></span></div>
       <div class="row base"><h1><span class="num">${solved}</span> of ${N} solved</h1><span class="muted num">${Math.round(solved / N * 100)}%</span></div>
       <div class="bar two" aria-hidden="true"><div style="width:${twice / N * 100}%"></div><div class="lite" style="width:${(solved - twice) / N * 100}%"></div></div>
@@ -279,7 +281,7 @@ function renderSheet(q) {
   sheetRoot.innerHTML = `<div class="scrim" data-close></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="grab" data-close aria-hidden="true"></div>
-    <div class="sheet-head"><span class="eyebrow">Question ${q.id} · ${esc(q.src)}</span>
+    <div class="sheet-head"><span class="eyebrow">Question ${q.id} · ${esc(q.src)}${q.g ? ' · guide ' + q.g : ''}</span>
     <h2 id="sheet-title">${esc(q.title)}</h2></div>
     <a class="btn outline" href="${c.file}#page=${q.page}" target="_blank" rel="noopener">${icon('book', 18)} Open guide on page ${q.page}</a>
     ${historyHtml ? `<details class="history"><summary>${s.tries} earlier ${s.tries === 1 ? 'try' : 'tries'}</summary><ul>${historyHtml}</ul></details>` : ''}
@@ -439,7 +441,7 @@ function renderSettings() {
       </div>
       <div class="card stack">
         <span class="h3">Study guides</span>
-        <span class="small muted">“Open guide” looks for the PDFs in the app’s <b>guides/</b> folder: EM_C4_Study_Guide.pdf, EM_C5_Study_Guide.pdf and EM_C6_Study_Guide.pdf.</span>
+        <span class="small muted">“Open guide” looks for the PDF in the app’s <b>guides/</b> folder: ${esc(GUIDE.replace('guides/', ''))}.</span>
       </div>
       <p class="small muted center">Question Tracker · ${APP_VERSION}</p>
     </section>

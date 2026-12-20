@@ -87,7 +87,7 @@ h2 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.015em; lin
 .accent { color: var(--accent-text); font-weight: 600; }
 .warm { color: var(--warm-text); font-weight: 600; }
 .center { text-align: center; }
-.num { font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .row.base { align-items: baseline; }
 .row.start { justify-content: flex-start; }

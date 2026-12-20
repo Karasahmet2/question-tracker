@@ -19,9 +19,9 @@ def check(name, cond):
 
 # Saved data as version 1 of the app left it.
 V1 = {'v': 1, 'attempts': [
-    {'id': 'a1', 'q': '4.12', 'at': '2026-11-18T10:00:00.000Z', 'result': 1, 'diff': 3, 'note': 'sign!'},
-    {'id': 'a2', 'q': '5.03', 'at': '2026-11-20T10:00:00.000Z', 'result': 0, 'diff': 1, 'note': ''}],
-    'tags': {'4.12': {'quality': 'normal', 'exam': 0}, '5.03': {'quality': 'ugly', 'exam': 2}},
+    {'id': 'a1', 'q': '7.04', 'at': '2026-11-18T10:00:00.000Z', 'result': 1, 'diff': 3, 'note': 'sign!'},
+    {'id': 'a2', 'q': '8.03', 'at': '2026-11-20T10:00:00.000Z', 'result': 0, 'diff': 1, 'note': ''}],
+    'tags': {'7.04': {'quality': 'normal', 'exam': 0}, '8.03': {'quality': 'ugly', 'exam': 2}},
     'prefs': {'mapMode': 'diff', 'lastCh': 4}}
 
 with sync_playwright() as p:
@@ -36,14 +36,14 @@ with sync_playwright() as p:
     page.wait_for_selector('h1')
 
     saved = page.evaluate("JSON.parse(localStorage.getItem('question-tracker'))")
-    check('old data kept: 2 tries, 2 solved', '2 of 70 solved' in page.inner_text('h1') and len(saved['attempts']) == 2)
-    check('"normal" became "ok"', saved['tags']['4.12']['quality'] == 'ok')
+    check('old data kept: 2 tries, 2 solved', '2 of 26 solved' in page.inner_text('h1') and len(saved['attempts']) == 2)
+    check('"normal" became "ok"', saved['tags']['7.04']['quality'] == 'ok')
     check('data marked version 2', saved['v'] == 2)
     check('up next exam pill says D-Yes', 'D-Yes' in page.inner_text('.next'))
     page.screenshot(path=f'{SHOTS}/v2-home-light.png')
 
     # Sheet: 5 rating options, 5 exam options with new names
-    page.goto(URL + '#/q/5.03')
+    page.goto(URL + '#/q/8.03')
     page.wait_for_selector('.sheet')
     qopts = page.locator('.opt[data-k=quality]').all_inner_texts()
     eopts = page.locator('.opt[data-k=exam]').all_inner_texts()
@@ -55,10 +55,10 @@ with sync_playwright() as p:
     page.screenshot(path=f'{SHOTS}/v2-sheet-light.png')
     page.click('#save')
     page.wait_for_selector('#sheet', state='hidden')
-    t = page.evaluate("JSON.parse(localStorage.getItem('question-tracker')).tags['5.03']")
+    t = page.evaluate("JSON.parse(localStorage.getItem('question-tracker')).tags['8.03']")
     check('tags saved without counting a try', t == {'quality': 'disgusting', 'exam': 1} and page.evaluate("JSON.parse(localStorage.getItem('question-tracker')).attempts.length") == 2)
 
-    page.goto(URL + '#/q/4.03')
+    page.goto(URL + '#/q/7.03')
     page.wait_for_selector('.sheet')
     page.click('.opt[data-k=result][data-v="0"]')
     page.click('.opt[data-k=quality][data-v=nice]')
@@ -66,22 +66,22 @@ with sync_playwright() as p:
     page.wait_for_selector('#sheet', state='hidden')
 
     # List filters and map marks
-    page.goto(URL + '#/ch/5')
+    page.goto(URL + '#/ch/8')
     page.wait_for_selector('.qrow')
     page.click('.chip[data-f=disliked]')
-    check('Ugly / Disgusting filter finds 5.03', page.locator('.qrow').count() == 1 and 'Disgusting' in page.inner_text('.qrow'))
+    check('Ugly / Disgusting filter finds 8.03', page.locator('.qrow').count() == 1 and 'Disgusting' in page.inner_text('.qrow'))
     page.click('.chip[data-f=all]')
-    page.goto(URL + '#/ch/4')
+    page.goto(URL + '#/ch/7')
     page.wait_for_selector('.qrow')
     page.click('.chip[data-f=loved]')
-    check('Beautiful / Nice filter finds 4.03', page.locator('.qrow').count() == 1 and 'Nice' in page.inner_text('.qrow'))
+    check('Beautiful / Nice filter finds 7.03', page.locator('.qrow').count() == 1 and 'Nice' in page.inner_text('.qrow'))
     page.click('.chip[data-f=all]')
     page.screenshot(path=f'{SHOTS}/v2-list-light.png')
     page.goto(URL + '#/map')
     page.wait_for_selector('.tile')
-    check('disgusting tile has a cross', page.locator('a.tile[href="#/q/5.03"] .cross').count() == 1)
-    check('nice tile has an open star', page.locator('a.tile[href="#/q/4.03"] .star.open').count() == 1)
-    check('ok tile has no mark', page.locator('a.tile[href="#/q/4.12"] .star, a.tile[href="#/q/4.12"] .slash, a.tile[href="#/q/4.12"] .cross').count() == 0)
+    check('disgusting tile has a cross', page.locator('a.tile[href="#/q/8.03"] .cross').count() == 1)
+    check('nice tile has an open star', page.locator('a.tile[href="#/q/7.03"] .star.open').count() == 1)
+    check('ok tile has no mark', page.locator('a.tile[href="#/q/7.04"] .star, a.tile[href="#/q/7.04"] .slash, a.tile[href="#/q/7.04"] .cross').count() == 0)
     check('legend uses new exam names', 'D-Yes' in page.inner_text('.legend'))
 
     # Themes
@@ -91,11 +91,11 @@ with sync_playwright() as p:
     for t in ['paper', 'forest', 'night']:
         page.click(f'.theme[data-t={t}]')
         check(f'{t} theme applied', page.evaluate('document.documentElement.dataset.theme') == t)
-        for name, h in [('home', '#/'), ('list', '#/ch/4'), ('map', '#/map')]:
+        for name, h in [('home', '#/'), ('list', '#/ch/7'), ('map', '#/map')]:
             page.goto(URL + h)
             page.wait_for_selector('.tabs')
             page.screenshot(path=f'{SHOTS}/v2-{name}-{t}.png')
-        page.goto(URL + '#/q/4.12')
+        page.goto(URL + '#/q/7.04')
         page.wait_for_selector('.sheet')
         page.screenshot(path=f'{SHOTS}/v2-sheet-{t}.png')
         page.goto(URL + '#/settings')

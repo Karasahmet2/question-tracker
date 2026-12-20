@@ -53,7 +53,7 @@ with sync_playwright() as p:
     first = page.evaluate('APP_VERSION')
     check('app is controlled by the offline worker', page.evaluate('!!navigator.serviceWorker.controller'))
     # Save a try so we can see data survives the update
-    page.goto(URL + '#/q/4.01'); page.wait_for_selector('.sheet')
+    page.goto(URL + '#/q/7.01'); page.wait_for_selector('.sheet')
     page.click('.opt[data-k=result][data-v="0"]'); page.click('#save')
     page.wait_for_selector('#sheet', state='hidden')
 
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     check('new version shows on the first open', page.evaluate('APP_VERSION') == 'qt-test-2')
     check('new screen text shows too', 'qt-test-2' in page.inner_text('.label').lower())
     check('update notice shown', 'Updated' in (page.inner_text('#toast') if page.locator('#toast:not([hidden])').count() else ''))
-    check('saved data survived the update', '1 of 70 solved' in page.inner_text('h1'))
+    check('saved data survived the update', '1 of 26 solved' in page.inner_text('h1'))
 
     bump('qt-test-3')         # and the next one
     page.goto(URL)

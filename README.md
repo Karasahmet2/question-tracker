@@ -1,7 +1,7 @@
 # Question Tracker
 
-A phone app for working through the 70 exam-pool questions in the EM Midterm 2 study guides
-(Chapter 4: 33, Chapter 5: 21, Chapter 6: 16). It installs from the browser, works offline,
+A phone app for working through the 26 exam-pool questions in the EM Final study guide
+(Chapter 7 Plane-wave propagation: 13, Chapter 8 Reflection and transmission: 7, Chapter 9 Radiation and antennas: 6). It installs from the browser, works offline,
 and keeps your ratings on the phone.
 
 ## Screens
@@ -11,22 +11,23 @@ and keeps your ratings on the phone.
 | `#/` | Home: progress, **Up next** (with Skip) and the three chapters |
 | `#/ch/4` | Chapter list with filters (Due now, Not tried, On the exam, Hard +, Got stuck, Ugly, Beautiful) and sort |
 | `#/q/4.12` | Log a try: result, difficulty, how the question is, exam chance, a note, and earlier tries |
-| `#/map` | All 70 tiles, coloured by Difficulty, Last result or Exam chance |
+| `#/map` | Every question as a tile, coloured by Difficulty, Last result or Exam chance |
 | `#/settings` | Theme, backup and restore |
 
 ## Question types
 
-Each question is an **Example**, **Homework** or **Recitation** question (35 / 19 / 16), read from its source in the guide.
+Each question is a **Homework** or **Recitation** question (16 / 10 in the final guide), read from its source.
+The midterm guides also had **Examples**; the app shows only the types the current guide has.
 The type button — top right on Home, next to Sort in the list, beside the subtitle on the map — opens a small menu
-where you tick any combination. The choice applies to all screens at once:
+of tick boxes. All boxes ticked means all types; untick what you don't want. Unticking the last box shows all types again.
+The choice applies to all screens at once:
 
 - **Home** counts, stats, chapter cards and Up next use only the ticked types.
 - **The list** shows only those types, and the chip filters work on top of them.
-- **The map** keeps all 70 tiles in place and fades the other types, so the layout never jumps.
+- **The map** keeps every tile in place and fades the other types, so the layout never jumps.
 
-The button reads *All types*, one name (*Homework*) or a short mix (*Ex + Rec*), and turns the theme colour while
-anything is left out. Ticking all three is the same as *Show all types*. Tap outside the menu or press Escape to close it.
-The choice is remembered. List rows show a short source such as “Ex 4-1”, “HW5 Q1” or “Rec 4 · P4.18”.
+The button turns the theme colour while anything is left out, and the choice is remembered.
+List rows show a short source such as “HW6 Q1” or “Rec 5 · P7.3”; the rating sheet also shows the question's number in the guide (e.g. “guide Q1.3”).
 
 ## What gets saved
 
@@ -52,19 +53,24 @@ Settings → Theme: **Auto** (Light by day, Night when the phone is in dark mode
 Every colour, including the map scales, comes from the theme variables at the top of `css/style.css`.
 Headings use Bricolage Grotesque and text uses Inter; both are in `fonts/`, so they work offline (SIL Open Font License).
 
-## Study guide PDFs
+## Study guide PDF
 
-"Open guide" opens `guides/EM_C4_Study_Guide.pdf#page=N` (and C5, C6). Put the three PDFs in a
-`guides/` folder next to `index.html` with exactly those names. **If the GitHub repository is public,
-the PDFs will be public too.** Leave them out if you'd rather not share them; the rest of the app
-works without them. Every question still shows its page number.
+"Open guide" opens `guides/EM_Final_Chapters_7-9_Study_Guide.pdf#page=N`. Put the PDF in a `guides/` folder next to
+`index.html` with exactly that name. **If the GitHub repository is public, the PDF will be public too.** Leave it out
+if you'd rather not share it; every question still shows its page number.
+
+## Changing the question set
+
+Everything about the exam lives in `js/questions.js`: `EXAM_NAME`, `GUIDE` (the PDF file name), `CHAPTERS` and
+`QUESTIONS`. Ratings are stored by question id (`7.01`, `8.03`, …), so ratings from an earlier set (`4.12`, …) stay in
+the saved data and in backups, but are not shown while that set is not loaded.
 
 ## Files
 
 | File | What it does |
 |---|---|
 | `index.html` | Loads the styles and scripts; `APP_VERSION` is set here |
-| `js/questions.js` | The 70 questions: number, source, title, page; types and short sources are worked out here |
+| `js/questions.js` | The exam: name, guide file, chapters and the 26 questions (number, guide number, source, title, page); types and short sources are worked out here |
 | `js/db.js` | Saved data in localStorage, backup and restore, migrations |
 | `js/logic.js` | Labels, state of each question, Up next order |
 | `js/app.js` | Screens and navigation |
@@ -73,13 +79,14 @@ works without them. Every question still shows its page number.
 | `sw.js` | Offline files; change `VERSION` with every update |
 | `tests/t01_main_flows.py` | Main flows (28 checks) |
 | `tests/t02_ratings_and_themes.py` | Update 2: new ratings, old data carried over, themes (24 checks) |
-| `tests/t03_question_types.py` | Updates 3–4: type menu on every screen, two types at once, narrow phones (39 checks) |
+| `tests/t03_question_types.py` | Type menu on every screen, older saved choices, guide link, narrow phones (39 checks) |
 | `tests/t04_updates.py` | Update 5: a new upload shows on the first open, data kept, still offline (8 checks) |
 
 ## Updates
 
 | Version | What it brought |
 |---|---|
+| qt-v6 | Final exam: the 26 questions of the Chapters 7–9 guide. Type menu shows only types the guide has; all types = every box ticked. |
 | qt-v5 | Updates now show the first time the app opens after an upload, with an “Updated” notice. Fixes stale files being stored from the browser’s short-term cache. |
 | qt-v4 | Type menu with checkboxes: pick two (or any) types at once. A single type saved by v3 carries over. |
 | qt-v3 | Type button: Examples, Homework, Recitation on Home, list and map. Short sources on list rows. |
@@ -88,7 +95,7 @@ works without them. Every question still shows its page number.
 
 ## Updating
 
-1. Change `VERSION` in `sw.js` and `APP_VERSION` in `index.html` together (`qt-v6`, …).
+1. Change `VERSION` in `sw.js` and `APP_VERSION` in `index.html` together (`qt-v7`, …).
 2. Upload the changed files to the repository and wait for GitHub Pages to publish (usually 1–2 minutes;
    the repository's **Actions** tab shows a green tick when it's live).
 3. Open the app. It finds the new version, reloads once by itself and shows **“Updated to qt-v…”**.

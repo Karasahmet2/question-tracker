@@ -42,7 +42,9 @@ const DB = {
     d.prefs = Object.assign(base.prefs, d.prefs || {});
     // v1 → v2: three-step rating became five steps; 'normal' maps to 'ok'.
     // qt-v3 kept one type as a string; now it is a list.
-    if (typeof d.prefs.type === 'string') { d.prefs.types = d.prefs.type === 'all' ? [] : [d.prefs.type]; delete d.prefs.type; }
+    // The newer list wins if both are stored.
+    if (typeof d.prefs.type === 'string' && !Array.isArray(d.prefs.types)) d.prefs.types = d.prefs.type === 'all' ? [] : [d.prefs.type];
+    delete d.prefs.type;
     if (!Array.isArray(d.prefs.types)) d.prefs.types = [];
     Object.values(d.tags).forEach((t) => { if (t && t.quality === 'normal') t.quality = 'ok'; });
     d.v = DB_VERSION;

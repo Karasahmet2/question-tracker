@@ -75,7 +75,12 @@ function whyText(s) {
 }
 
 // The question types ticked in the type menu, e.g. ['ex', 'hw']. Empty = all types. Applies to every screen.
-function typeFilter() { return DB.data.prefs.types || []; }
+// Types saved earlier that this guide doesn't have are ignored; nothing left means all types.
+function typeFilter() {
+  const used = USED_TYPES().map((t) => t.id);
+  const t = (DB.data.prefs.types || []).filter((x) => used.includes(x));
+  return t.length === used.length ? [] : t;
+}
 function inType(q) { const t = typeFilter(); return !t.length || t.includes(q.type); }
 function scoped() { return QUESTIONS.filter(inType); }
 
